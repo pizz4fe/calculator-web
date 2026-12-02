@@ -111,3 +111,101 @@ click_handler = create_proxy(press)
 
 for button in document.querySelectorAll(".buttons button"):
     button.addEventListener("click", click_handler)
+
+def apply_key(key):
+    global current, previous, operator, new_number
+
+    if key == "Escape":
+        current = "0"
+        previous = None
+        operator = None
+        new_number = False
+
+    elif key == "Backspace":
+        current = current[:-1] or "0"
+
+        if current in ["-", "Erro"]:
+            current = "0"
+
+    elif key == "Enter" or key == "=":
+        calculate()
+
+    elif key in ["+", "-", "*", "/"]:
+        if current != "Error":
+            calculate()
+
+            if current != "Error":
+                previous = float(current)
+                operator = {"+" : "+", "-" : "−", "*" : "×", "/" : "÷"}[key]
+                new_number = True
+
+    elif key == "%":
+        if current != "Error":
+            current = format(float(current) / 100, ".10g")
+
+    elif key == "±":
+        if current != "Error":
+            current = format(-float(current), ".10g")
+
+    elif key == ".":
+        if new_number or current == "Error":
+            current = "0"
+            new_number = False
+
+        if "." not in current:
+            current += "."
+
+    elif key.isdigit():
+        if new_number or current == "Error":
+            current = "0"
+            new_number = False
+
+        if len(current) < 12:
+            if current == "0":
+                current = key
+            else:
+                current += key
+
+    display.textContent = current
+
+def press(event):
+    key = event.currentTarget.textContent.strip()
+    apply_key(key)
+    display.textContent = current
+
+def keyboard_press(event):
+    key = event.key
+
+    keyboard_keys = {
+        "*": "×",
+        "/": "÷",
+        "-": "−",
+        "+": "+",
+        "Enter": "=",
+        "=": "=",
+        "Backspace": "DEL",
+        "Delete": "DEL",
+        "Escape": "AC",
+        ".": ".",
+        "%": "%"
+    }
+
+
+    if key.isdigit():
+        handled_key = key
+    else:
+        handled_key = keyboard_keys.get(key)
+
+    if handled_key is not None:
+        event.preventDefault()
+        apply_key(handled_key)
+        display.textContent = current
+
+
+click_handler = create_proxy(press)
+keyboard_handler = create_proxy(keyboard_press)
+
+for button in document.querySelectorAll(".buttons button"):
+    button.addEventListener("click", click_handler)
+
+document.addEventListener("keydown", keyboard_handler)
